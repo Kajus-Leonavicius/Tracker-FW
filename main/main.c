@@ -1,0 +1,49 @@
+#include <stdio.h>
+#include <driver/uart.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+
+
+#define BAUD_RATE 115200
+#define len 64
+
+const uart_port_t UART_PORT = UART_NUM_0;
+
+uint8_t buffer[128];
+
+uart_config_t uart_config = {
+    .baud_rate = BAUD_RATE,
+    .data_bits = UART_DATA_8_BITS,
+    .parity = UART_PARITY_DISABLE,
+    .stop_bits = UART_STOP_BITS_1,
+    .flow_ctrl = UART_HW_FLOWCTRL_DISABLE,
+    .source_clk = UART_SCLK_DEFAULT,
+};
+
+
+
+int read_uart(){
+    int length = uart_read_bytes(UART_PORT, buffer, len, 100);
+    return length;
+}
+
+void app_main(void)
+{
+    uart_driver_install(UART_PORT, 256, 0,0, NULL, 0);
+    uart_param_config(UART_PORT, &uart_config);
+
+    
+
+    while(1){
+        int read_data = read_uart();
+
+        if(read_data < 0){
+            printf("klaida \n");
+        }else if(read_data == 0){
+            continue;
+        }else{
+            buffer[read_data] = '\0';
+            printf("gauta %d read_data baitu: %s\n", read_data, buffer);
+        }
+    }
+}
