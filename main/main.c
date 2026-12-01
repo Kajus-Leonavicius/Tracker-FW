@@ -2,6 +2,8 @@
 #include <driver/uart.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "driver/gpio.h"
+#include "parser.h"
 
 
 #define BAUD_RATE 115200
@@ -31,6 +33,7 @@ void app_main(void)
 {
     uart_driver_install(UART_PORT, 256, 0,0, NULL, 0);
     uart_param_config(UART_PORT, &uart_config);
+    gpio_set_direction(LED_PIN, GPIO_MODE_OUTPUT);
 
     char command_buffer[128];
     int index_counter =0;
@@ -45,18 +48,19 @@ void app_main(void)
             continue;
         }else{
             buffer[read_data] = '\0';
-            printf("gauta %d read_data baitu: %s\n", read_data, buffer);
+            printf("gauta %d  baitu: %s\n", read_data, buffer);
 
             //eilutes surinkimas
             for(int i = 0;i < read_data;i++){
                 printf("byte %d\n",  buffer[i]);
 
-                if(buffer[i] == '\n'){
-                    command_buffer[index_counter] = '\0';
-                    printf("eilute: %s\n", command_buffer);
+                if(buffer[i] == '\n' || buffer[i] == '\r'){
+                    if(index_counter != 0){
+                        command_buffer[index_counter] = '\0';
+                        handle_command(command_buffer);
+                        printf("eilute: %s\n", command_buffer);
+                    }
                     index_counter =0;
-                }else if(buffer[i] == '\r'){
-                    //we do nothing here because we get AT\r and we don't need \r
                 }else{
                     command_buffer[index_counter] = buffer[i];
                     index_counter++;
