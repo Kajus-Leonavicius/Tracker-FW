@@ -41,6 +41,7 @@ void app_main(void)
 
     while(1){
         int read_data = read_uart();
+        bool line_overflow = false;
 
         if(read_data < 0){
             printf("klaida \n");
@@ -48,22 +49,28 @@ void app_main(void)
             continue;
         }else{
             buffer[read_data] = '\0';
-            printf("gauta %d  baitu: %s\n", read_data, buffer);
 
             //eilutes surinkimas
-            for(int i = 0;i < read_data;i++){
-                printf("byte %d\n",  buffer[i]);
+            for (int i = 0; i < read_data; i++) {
 
-                if(buffer[i] == '\n' || buffer[i] == '\r'){
-                    if(index_counter != 0){
+                if(buffer[i] == '\n' || buffer[i] == '\r') {
+                    if(line_overflow) {
+                        printf("ERROR\r\n");
+                        line_overflow = false; 
+                    }else if (index_counter != 0) {
                         command_buffer[index_counter] = '\0';
                         handle_command(command_buffer);
-                        printf("eilute: %s\n", command_buffer);
                     }
-                    index_counter =0;
-                }else{
+                    index_counter = 0;
+
+                }else if (line_overflow){
+
+                }else if (index_counter < sizeof(command_buffer) - 1) {
                     command_buffer[index_counter] = buffer[i];
                     index_counter++;
+
+                }else {
+                    line_overflow = true;
                 }
             }
         }
