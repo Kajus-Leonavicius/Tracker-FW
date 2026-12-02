@@ -15,13 +15,13 @@ void handle_command(const char line[]){
    }else if (strcmp(line, "AT+LED=1")== 0)
    {
         gpio_set_level(LED_PIN, 1);
-        printf("OK\r\n");
         led_state = true;
+        printf("OK\r\n");
    }else if (strcmp(line, "AT+LED=0")== 0)
    {
         gpio_set_level(LED_PIN, 0);
-        printf("OK\r\n");
         led_state = false;
+        printf("OK\r\n");
    }else if (strcmp(line, "AT+LED?")== 0)
    {
         if(led_state == true){
